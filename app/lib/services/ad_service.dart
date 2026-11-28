@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -57,7 +57,7 @@ class AdService {
       final pending = _loadCompleter;
       if (pending != null) {
         try {
-          await pending.future.timeout(const Duration(seconds: 3));
+          await pending.future.timeout(const Duration(seconds: 5));
         } catch (_) {
           // No ad this time; the explanation continues.
         }
@@ -122,3 +122,4 @@ class AdService {
     _completeLoad();
   }
 }
+

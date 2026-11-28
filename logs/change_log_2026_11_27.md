@@ -1,11 +1,11 @@
-# Change Log — 2026-11-27
+﻿# Change Log â€” 2026-11-27
 
 ## Task: sideloaded release LLM calls fail
 
 ### Symptom
 
 The 1.1.0 release APK opened the remote/Gemini flow and showed the new prompt,
-but `generateExplanation` returned “The explanation could not be generated.”
+but `generateExplanation` returned â€œThe explanation could not be generated.â€
 The device log showed a Play Integrity token request.
 
 ### Cause
@@ -31,7 +31,7 @@ Firebase AI requests. Debug builds use `AndroidDebugProvider` and work.
 - Built a release APK with
   `--dart-define=APP_CHECK_DEBUG=true` for device testing.
 
-## Issue #77 — AdMob interstitial
+## Issue #77 â€” AdMob interstitial
 
 ### Prompt
 
@@ -61,4 +61,5 @@ for now, and continue without an ad if loading fails.
 - `flutter test`: 291 passing.
 - Release APK builds; emulator log shows the Google test ad request from a test
   device.
-- If a preload is still in flight on the first explanation click, wait up to 3 seconds for the interstitial before continuing; this avoids a missed first-click ad.
+- If a preload is still in flight on the first explanation click, wait up to 5 seconds for the interstitial before continuing; this avoids a missed first-click ad.
+
