@@ -15,6 +15,7 @@ class AdService {
   static final AdService instance = AdService._();
 
   InterstitialAd? _interstitial;
+  Completer<void>? _loadCompleter;
   bool _initialized = false;
   bool _initializing = false;
 
@@ -44,15 +45,27 @@ class AdService {
     _load();
   }
 
-  /// Show the loaded interstitial. If none is ready, preload for next time.
+  /// Show the loaded interstitial.
+  ///
+  /// If a preload is still in flight, wait briefly for it so the first
+  /// explanation click can show an ad. The explanation itself is already
+  /// running underneath; a missing/failed ad never blocks it.
   Future<void> showInterstitial() async {
     if (!isEnabled || !_initialized) return;
-    final ad = _interstitial;
-    if (ad == null) {
+    if (_interstitial == null) {
       _load();
-      return;
+      final pending = _loadCompleter;
+      if (pending != null) {
+        try {
+          await pending.future.timeout(const Duration(seconds: 3));
+        } catch (_) {
+          // No ad this time; the explanation continues.
+        }
+      }
     }
 
+    final ad = _interstitial;
+    if (ad == null) return;
     _interstitial = null;
     try {
       await ad.show();
@@ -63,35 +76,49 @@ class AdService {
   }
 
   void _load() {
-    if (!isEnabled || _interstitial != null) return;
-    InterstitialAd.load(
-      adUnitId: AppConfig.admobInterstitialUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) {
-          _interstitial = ad;
-          ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdDismissedFullScreenContent: (ad) {
-              ad.dispose();
-              _interstitial = null;
-              _load();
-            },
-            onAdFailedToShowFullScreenContent: (ad, error) {
-              ad.dispose();
-              _interstitial = null;
-              _load();
-            },
-          );
-        },
-        onAdFailedToLoad: (error) {
-          _interstitial = null;
-        },
-      ),
-    );
+    if (!isEnabled || _interstitial != null || _loadCompleter != null) return;
+    _loadCompleter = Completer<void>();
+    try {
+      InterstitialAd.load(
+        adUnitId: AppConfig.admobInterstitialUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            _interstitial = ad;
+            _completeLoad();
+            ad.fullScreenContentCallback = FullScreenContentCallback(
+              onAdDismissedFullScreenContent: (ad) {
+                ad.dispose();
+                _interstitial = null;
+                _load();
+              },
+              onAdFailedToShowFullScreenContent: (ad, error) {
+                ad.dispose();
+                _interstitial = null;
+                _load();
+              },
+            );
+          },
+          onAdFailedToLoad: (error) {
+            _interstitial = null;
+            _completeLoad();
+          },
+        ),
+      );
+    } catch (_) {
+      _completeLoad();
+    }
+  }
+
+  void _completeLoad() {
+    final completer = _loadCompleter;
+    _loadCompleter = null;
+    if (completer != null && !completer.isCompleted) completer.complete();
   }
 
   void dispose() {
     _interstitial?.dispose();
     _interstitial = null;
+    _completeLoad();
   }
 }

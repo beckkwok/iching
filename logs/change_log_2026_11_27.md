@@ -61,3 +61,4 @@ for now, and continue without an ad if loading fails.
 - `flutter test`: 291 passing.
 - Release APK builds; emulator log shows the Google test ad request from a test
   device.
+- If a preload is still in flight on the first explanation click, wait up to 3 seconds for the interstitial before continuing; this avoids a missed first-click ad.

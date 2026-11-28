@@ -39,3 +39,5 @@ Do not ship Google's test IDs in a production build.
 - Ad length is controlled by AdMob. A 15-second display is not guaranteed.
 - Register the release signing SHA-256 in AdMob if required.
 - iOS is intentionally not configured yet.
+- The first explanation click waits up to 3 seconds for an in-flight preload so
+  the ad can appear; the explanation itself continues in the background.
