@@ -30,3 +30,34 @@ Firebase AI requests. Debug builds use `AndroidDebugProvider` and work.
 - `flutter test`: 289 passing.
 - Built a release APK with
   `--dart-define=APP_CHECK_DEBUG=true` for device testing.
+
+## Issue #77 — AdMob interstitial
+
+### Prompt
+
+> Please work on https://github.com/beckkwok/iching/issues/77.
+
+The author chose: interstitial ad (not rewarded), Android only, Google test IDs
+for now, and continue without an ad if loading fails.
+
+### Changes
+
+- Added `google_mobile_ads: ^9.2.0`.
+- Added `AdService`: initializes the Mobile Ads SDK, preloads one
+  interstitial, shows it on demand, and reloads after dismissal/failure.
+- `main.dart` initializes AdMob on Android (best-effort, non-blocking).
+- `CastResultScreen` preloads when the result screen opens and shows the
+  interstitial after pushing `ExplanationScreen`. The explanation/LLM call
+  starts first and continues while the ad is displayed.
+- Added the Google test App ID to `AndroidManifest.xml` /
+  `res/values/strings.xml` and the test interstitial unit in `AppConfig`.
+- Added the `com.google.android.gms.permission.AD_ID` permission.
+- Documented real-ID setup and production caveats in `docs/admob.md`.
+- Tests: AppConfig default ad unit/enablement; full suite 291 passing.
+
+### Verification
+
+- `flutter analyze`: 3 pre-existing infos only.
+- `flutter test`: 291 passing.
+- Release APK builds; emulator log shows the Google test ad request from a test
+  device.

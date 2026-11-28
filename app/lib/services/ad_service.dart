@@ -1,0 +1,97 @@
+import 'dart:async';
+
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import '../config/app_config.dart';
+
+/// AdMob interstitial controller (issue #77).
+///
+/// Loads one interstitial ahead of time and shows it when an explanation
+/// starts. Ads are best-effort: when loading/initialization fails the app
+/// continues without an ad.
+class AdService {
+  AdService._();
+
+  static final AdService instance = AdService._();
+
+  InterstitialAd? _interstitial;
+  bool _initialized = false;
+  bool _initializing = false;
+
+  bool get isEnabled => AppConfig.adsEnabled;
+
+  /// Initialize the Mobile Ads SDK once and start preloading an interstitial.
+  Future<void> initialize() async {
+    if (!isEnabled || _initialized || _initializing) return;
+    _initializing = true;
+    try {
+      await MobileAds.instance.initialize();
+      _initialized = true;
+      _load();
+    } catch (_) {
+      // Ads are optional; the explanation flow must still work.
+    } finally {
+      _initializing = false;
+    }
+  }
+
+  /// Preload when the cast-result screen becomes visible.
+  ///
+  /// Ads are only active after [initialize] (called from `main`) succeeds.
+  /// This also keeps widget tests from touching the ads plugin.
+  Future<void> preload() async {
+    if (!isEnabled || !_initialized) return;
+    _load();
+  }
+
+  /// Show the loaded interstitial. If none is ready, preload for next time.
+  Future<void> showInterstitial() async {
+    if (!isEnabled || !_initialized) return;
+    final ad = _interstitial;
+    if (ad == null) {
+      _load();
+      return;
+    }
+
+    _interstitial = null;
+    try {
+      await ad.show();
+    } catch (_) {
+      ad.dispose();
+      _load();
+    }
+  }
+
+  void _load() {
+    if (!isEnabled || _interstitial != null) return;
+    InterstitialAd.load(
+      adUnitId: AppConfig.admobInterstitialUnitId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _interstitial = ad;
+          ad.fullScreenContentCallback = FullScreenContentCallback(
+            onAdDismissedFullScreenContent: (ad) {
+              ad.dispose();
+              _interstitial = null;
+              _load();
+            },
+            onAdFailedToShowFullScreenContent: (ad, error) {
+              ad.dispose();
+              _interstitial = null;
+              _load();
+            },
+          );
+        },
+        onAdFailedToLoad: (error) {
+          _interstitial = null;
+        },
+      ),
+    );
+  }
+
+  void dispose() {
+    _interstitial?.dispose();
+    _interstitial = null;
+  }
+}

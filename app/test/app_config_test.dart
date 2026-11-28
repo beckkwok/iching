@@ -18,4 +18,12 @@ void main() {
     expect(AppConfig.firebaseEnabled, isTrue);
     expect(AppConfig.useRemoteBackend, isTrue);
   });
+
+  test('AdMob is enabled on Android with the test interstitial by default', () {
+    expect(AppConfig.adsEnabled, isTrue);
+    expect(
+      AppConfig.admobInterstitialUnitId,
+      'ca-app-pub-3940256099942544/1033173712',
+    );
+  });
 }

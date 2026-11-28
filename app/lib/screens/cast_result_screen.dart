@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../data/interpreter_catalog.dart';
@@ -7,6 +9,7 @@ import '../models/hexagram_content.dart';
 import '../models/language_preference.dart';
 import '../models/question_type.dart';
 import '../models/yao_line_type.dart';
+import '../services/ad_service.dart';
 import '../services/database_service.dart';
 import '../services/gua_generator.dart';
 import '../services/hexagram_reading.dart';
@@ -612,6 +615,7 @@ class _ExplanationLauncherState extends State<_ExplanationLauncher> {
     if (_started) return;
     _started = true;
     _loadSettings();
+    unawaited(AdService.instance.preload());
   }
 
   Future<void> _loadSettings() async {
@@ -667,6 +671,12 @@ class _ExplanationLauncherState extends State<_ExplanationLauncher> {
         ),
       ),
     );
+
+    // The explanation screen starts the LLM call while the interstitial is
+    // displayed. Ads are best-effort and never block the explanation.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(AdService.instance.showInterstitial());
+    });
   }
 
   @override

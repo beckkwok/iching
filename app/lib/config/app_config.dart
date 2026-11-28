@@ -66,9 +66,30 @@ class AppConfig {
 
   /// Whether the app uses the remote Gemini backend (issue #86).
   ///
-  /// Android + Firebase enabled → remote; Windows/Linux and unconfigured
-  /// builds → local model.
+  /// Android + Firebase enabled ��' remote; Windows/Linux and unconfigured
+  /// builds ��' local model.
   static bool get useRemoteBackend => firebaseEnabled && isAndroidPlatform;
+
+  /// Whether AdMob is enabled (issue #77; Android only).
+  ///
+  /// Defaults to on for Android; override with
+  /// `--dart-define=ENABLE_ADS=true|false`.
+  static bool get adsEnabled {
+    const override = String.fromEnvironment('ENABLE_ADS');
+    if (override == 'true') return true;
+    if (override == 'false') return false;
+    return isAndroidPlatform;
+  }
+
+  /// AdMob interstitial unit ID (issue #77).
+  ///
+  /// Defaults to Google's test unit. Set
+  /// `--dart-define=ADMOB_INTERSTITIAL_ANDROID=ca-app-pub-.../...` for a real
+  /// unit.
+  static const String admobInterstitialUnitId = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ANDROID',
+    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
+  );
 
   /// Settings key recording the remote-data consent (issue #86).
   static const String firebaseConsentKey = 'firebase_consent';

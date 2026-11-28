@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:forui/forui.dart';
@@ -12,6 +14,7 @@ import 'screens/firebase_config_error_screen.dart';
 import 'screens/firebase_consent_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/model_selection_screen.dart';
+import 'services/ad_service.dart';
 import 'services/database_service.dart';
 import 'services/firebase_ai_backend.dart';
 import 'services/firebase_bootstrap.dart';
@@ -22,6 +25,12 @@ import 'theme/theme_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // AdMob interstitial (issue #77; Android only). Best-effort: never block
+  // startup if ads fail to initialize.
+  if (AppConfig.adsEnabled) {
+    unawaited(AdService.instance.initialize());
+  }
 
   // Firebase AI Logic / App Check (issues #82/#84). Android defaults to the
   // remote edition; the config comes from the local dart-define file.
