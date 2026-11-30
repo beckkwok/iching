@@ -7,7 +7,7 @@
         android:label="app"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- Google test App ID; replace with the production AdMob App ID. -->
+        <!-- Production AdMob App ID. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="@string/admob_app_id" />

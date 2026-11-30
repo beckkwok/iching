@@ -63,3 +63,7 @@ for now, and continue without an ad if loading fails.
   device.
 - If a preload is still in flight on the first explanation click, wait up to 5 seconds for the interstitial before continuing; this avoids a missed first-click ad.
 
+- Replaced the Google test App ID and interstitial unit with the production
+  IDs: App ID ca-app-pub-2250909326624205~7186361348, interstitial
+  ca-app-pub-2250909326624205/3261052064.
+- Updated the config test and AdMob setup docs.
