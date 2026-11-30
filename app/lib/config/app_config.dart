@@ -83,11 +83,12 @@ class AppConfig {
 
   /// AdMob interstitial unit ID (issue #77).
   ///
-  /// Set `--dart-define=ADMOB_INTERSTITIAL_ANDROID=ca-app-pub-.../...` to
-  /// override the production unit for testing.
+  /// Defaults to Google's test unit. Supply the production unit locally with
+  /// `--dart-define-from-file=firebase.local.json`:
+  /// `"ADMOB_INTERSTITIAL_ANDROID": "ca-app-pub-.../..."`.
   static const String admobInterstitialUnitId = String.fromEnvironment(
     'ADMOB_INTERSTITIAL_ANDROID',
-    defaultValue: 'ca-app-pub-2250909326624205/3261052064',
+    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
   );
 
   /// Settings key recording the remote-data consent (issue #86).

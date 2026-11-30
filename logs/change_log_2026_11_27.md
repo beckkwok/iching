@@ -63,7 +63,8 @@ for now, and continue without an ad if loading fails.
   device.
 - If a preload is still in flight on the first explanation click, wait up to 5 seconds for the interstitial before continuing; this avoids a missed first-click ad.
 
-- Replaced the Google test App ID and interstitial unit with the production
-  IDs: App ID ca-app-pub-2250909326624205~7186361348, interstitial
-  ca-app-pub-2250909326624205/3261052064.
+- Kept the production AdMob IDs out of git: the App ID is read from the
+  git-ignored `android/local.properties` (`admob.appId`) and the interstitial
+  unit from the git-ignored `firebase.local.json`
+  (`ADMOB_INTERSTITIAL_ANDROID`); Google test IDs remain as fallbacks.
 - Updated the config test and AdMob setup docs.
