@@ -1,5 +1,6 @@
 ﻿import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../config/app_config.dart';
@@ -28,9 +29,11 @@ class AdService {
     try {
       await MobileAds.instance.initialize();
       _initialized = true;
+      debugPrint('[AdMob] initialized');
       _load();
-    } catch (_) {
+    } catch (error) {
       // Ads are optional; the explanation flow must still work.
+      debugPrint('[AdMob] initialization failed: $error');
     } finally {
       _initializing = false;
     }
@@ -51,8 +54,13 @@ class AdService {
   /// explanation click can show an ad. The explanation itself is already
   /// running underneath; a missing/failed ad never blocks it.
   Future<void> showInterstitial() async {
-    if (!isEnabled || !_initialized) return;
+    if (!isEnabled || !_initialized) {
+      debugPrint('[AdMob] show skipped: enabled=$isEnabled '
+          'initialized=$_initialized');
+      return;
+    }
     if (_interstitial == null) {
+      debugPrint('[AdMob] show waiting for preload');
       _load();
       final pending = _loadCompleter;
       if (pending != null) {
@@ -65,11 +73,16 @@ class AdService {
     }
 
     final ad = _interstitial;
-    if (ad == null) return;
+    if (ad == null) {
+      debugPrint('[AdMob] show skipped: no loaded ad');
+      return;
+    }
     _interstitial = null;
     try {
+      debugPrint('[AdMob] showing interstitial');
       await ad.show();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('[AdMob] show failed: $error');
       ad.dispose();
       _load();
     }
@@ -84,15 +97,18 @@ class AdService {
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
+            debugPrint('[AdMob] interstitial loaded');
             _interstitial = ad;
             _completeLoad();
             ad.fullScreenContentCallback = FullScreenContentCallback(
               onAdDismissedFullScreenContent: (ad) {
+                debugPrint('[AdMob] interstitial dismissed');
                 ad.dispose();
                 _interstitial = null;
                 _load();
               },
               onAdFailedToShowFullScreenContent: (ad, error) {
+                debugPrint('[AdMob] interstitial failed to show: $error');
                 ad.dispose();
                 _interstitial = null;
                 _load();
@@ -100,12 +116,15 @@ class AdService {
             );
           },
           onAdFailedToLoad: (error) {
+            debugPrint('[AdMob] interstitial failed to load: ${error.code} '
+                '${error.message}');
             _interstitial = null;
             _completeLoad();
           },
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      debugPrint('[AdMob] load threw: $error');
       _completeLoad();
     }
   }
@@ -122,4 +141,5 @@ class AdService {
     _completeLoad();
   }
 }
+
 
