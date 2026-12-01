@@ -68,3 +68,7 @@ for now, and continue without an ad if loading fails.
   unit from the git-ignored `firebase.local.json`
   (`ADMOB_INTERSTITIAL_ANDROID`); Google test IDs remain as fallbacks.
 - Updated the config test and AdMob setup docs.
+- Restored the Android launcher label to I-Ching via
+  es/values/strings.xml and ndroid:label="@string/app_name".
+- Personalized greeting stays hidden by default (personalizedGreetingEnabled =
+  false, merged from #104).
