@@ -64,6 +64,7 @@ dependencies:
   firebase_ai: ^5.1.0
   firebase_app_check: ^0.5.1
   flutter_markdown_plus: ^1.0.12
+  google_mobile_ads: ^9.2.0
 
 dev_dependencies:
   flutter_test:
